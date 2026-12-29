@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ecosistema IA y MCP en Dynatrace — Vista Ejecutiva</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #ffffff;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --code-foreground: #1e293b;
+      --primary: #2563eb;
+      --accent: #f1f5f9;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    html.dark {
+      --background: #0b1120;
+      --content: #111827;
+      --card: #161f33;
+      --card-border: #263249;
+      --border: #263249;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --code-foreground: #e2e8f0;
+      --primary: #60a5fa;
+      --accent: #1e293b;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+    }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .flow-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, opacity 0.2s ease;
+    }
+    .flow-card:hover {
+      transform: translateY(-1px);
+    }
+    .flow-active {
+      box-shadow: 0 0 0 2px var(--primary);
+      border-color: var(--primary) !important;
+    }
+    .flow-dimmed {
+      opacity: 0.42;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Header Ejecutivo -->
+    <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-[var(--border)]">
+      <div class="space-y-1">
+        <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
+          <span class="w-2 h-2 rounded-full bg-[var(--primary)]"></span>
+          Guía Ejecutiva de Arquitectura y Gobierno
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--foreground)]">
+          ¿Cómo se conectan las herramientas de IA a Dynatrace?
+        </h1>
+        <p class="text-sm text-[var(--muted-foreground)] max-w-3xl">
+          Mapa visual de los 5 canales disponibles, sus requisitos mínimos de autenticación y cómo el área de gobierno controla quién accede a los datos de observabilidad.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)]">
+          <span class="w-2 h-2 rounded-full bg-[var(--success)]"></span> Recomendado / Gobernado
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)]">
+          <span class="w-2 h-2 rounded-full bg-[var(--warning)]"></span> Uso Técnico / CLI
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)]">
+          <span class="w-2 h-2 rounded-full bg-[var(--error)]"></span> Deprecado / Vigilar
+        </span>
+        <button id="btn-theme" class="px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] font-medium transition">
+          🌙 Modo Oscuro
+        </button>
+      </div>
+    </header>
+
+    <!-- 3 Mensajes Clave para Gerencia -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 space-y-1.5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wide text-[var(--success)]">Vía Oficial Recomendada</span>
+          <span class="text-xs px-2 py-0.5 rounded-full font-medium" style="background: rgba(5,150,105,0.12); color: var(--success);">Doble Llave</span>
+        </div>
+        <h2 class="text-sm font-bold">Remote MCP Server + Plugins</h2>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          Sin instalaciones locales. Todo pasa por el <strong>MCP Gateway</strong>: el administrador decide en IAM quién puede conectarse y cada usuario usa su <strong>Platform Token</strong>.
+        </p>
+      </div>
+
+      <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 space-y-1.5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wide text-[var(--error)]">Punto de Atención</span>
+          <span class="text-xs px-2 py-0.5 rounded-full font-medium" style="background: rgba(220,38,38,0.12); color: var(--error);">Sin MCP Gateway</span>
+        </div>
+        <h2 class="text-sm font-bold">Local MCP Server (Deprecado)</h2>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          Corre en la PC del usuario y entra con su login web (SSO). <strong>No pasa por la política del MCP Gateway</strong>; puede consultar lo mismo que el usuario ya ve en la web.
+        </p>
+      </div>
+
+      <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 space-y-1.5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wide text-[var(--primary)]">Experiencia Nativa</span>
+          <span class="text-xs px-2 py-0.5 rounded-full font-medium" style="background: rgba(37,99,235,0.12); color: var(--primary);">Cero Tokens</span>
+        </div>
+        <h2 class="text-sm font-bold">Dynatrace Assist (GenAI en UI)</h2>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          Integrado dentro del portal web de Dynatrace. Usa el <strong>SSO corporativo</strong> del usuario y ejecuta herramientas MCP internamente con trazabilidad completa.
+        </p>
+      </div>
+    </section>
+
+    <!-- Diagrama Interactivo Principal -->
+    <section class="rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-4 sm:p-6 space-y-5 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold">Diagrama Interactivo de Flujo y Autenticación</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Haz clic en cualquiera de los <strong>5 objetos</strong> a la izquierda para iluminar su recorrido, tipo de autenticación y controles.
+          </p>
+        </div>
+        <button id="btn-reset" class="self-start sm:self-auto text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--accent)] transition font-medium">
+          Ver todos los flujos
+        </button>
+      </div>
+
+      <!-- 4 Columnas Didácticas -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+
+        <!-- Columna 1: Los 5 Objetos (Entrada) -->
+        <div class="lg:col-span-4 space-y-2.5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] px-1">
+            1. ¿Desde dónde se conecta? (Haz clic)
+          </div>
+
+          <button data-item="plugins" class="item-btn flow-card w-full text-left rounded-xl border border-[var(--border)] bg-[var(--content)] p-3 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-sm">Plugins Oficiales y Clientes MCP</span>
+              <span class="text-xs px-2 py-0.5 rounded-full font-medium" style="background: rgba(5,150,105,0.12); color: var(--success);">Recomendado</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">Claude Desktop, Claude Code, Cursor, VS Code, Antigravity, Devin, Rovo, MS Copilot</p>
+          </button>
+
+          <button data-item="remote" class="item-btn flow-card w-full text-left rounded-xl border border-[var(--border)] bg-[var(--content)] p-3 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-sm">Remote MCP Server Oficial</span>
+              <span class="text-xs px-2 py-0.5 rounded-full font-medium" style="background: rgba(5,150,105,0.12); color: var(--success);">Con Soporte</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">Alojado en Dynatrace SaaS (App del Hub). Conexión directa por URL HTTPS.</p>
+          </button>
+
+          <button data-item="assist" class="item-btn flow-card w-full text-left rounded-xl border border-[var(--border)] bg-[var(--content)] p-3 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-sm">Dynatrace Assist (GenAI en UI)</span>
+              <span class="text-xs px-2 py-0.5 rounded-full font-medium" style="background: rgba(37,99,235,0.12); color: var(--primary);">Nativo Web</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">Chat e IA integrados en Notebooks, Dashboards y consola web de Dynatrace.</p>
+          </button>
+
+          <button data-item="dtctl" class="item-btn flow-card w-full text-left rounded-xl border border-[var(--border)] bg-[var(--content)] p-3 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-sm">Herramienta CLI dtctl</span>
+              <span class="text-xs px-2 py-0.5 rounded-full font-medium" style="background: rgba(217,119,6,0.12); color: var(--warning);">CLI / CI-CD</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">Línea de comandos oficial (Dynatrace/dtctl) para humanos, pipelines y agentes.</p>
+          </button>
+
+          <button data-item="local" class="item-btn flow-card w-full text-left rounded-xl border border-[var(--border)] bg-[var(--content)] p-3 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-sm">Local MCP Server (GitHub)</span>
+              <span class="text-xs px-2 py-0.5 rounded-full font-medium" style="background: rgba(220,38,38,0.12); color: var(--error);">Deprecado</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">dynatrace-oss/dynatrace-mcp (v2.1.2). Corre en la PC local con Node.js v24+.</p>
+          </button>
+        </div>
+
+        <!-- Columna 2: Mecanismo de Autenticación -->
+        <div class="lg:col-span-3 space-y-2.5 flex flex-col justify-center">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] px-1">
+            2. ¿Cómo se autentica?
+          </div>
+
+          <div id="auth-pt" class="node-box flow-card rounded-xl border border-[var(--border)] bg-[var(--content)] p-3.5 space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold" style="background: rgba(5,150,105,0.12); color: var(--success);">🔑</span>
+              <span class="font-semibold text-sm">Platform Token</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Token personal <code class="text-[var(--code-foreground)] font-mono">dt0s16.*</code> enviado por HTTPS Bearer.
+            </p>
+          </div>
+
+          <div id="auth-sso" class="node-box flow-card rounded-xl border border-[var(--border)] bg-[var(--content)] p-3.5 space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold" style="background: rgba(37,99,235,0.12); color: var(--primary);">🌐</span>
+              <span class="font-semibold text-sm">Sesión Web SSO</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Login corporativo normal (OIDC/SAML). No requiere generar tokens.
+            </p>
+          </div>
+
+          <div id="auth-oauth" class="node-box flow-card rounded-xl border border-[var(--border)] bg-[var(--content)] p-3.5 space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold" style="background: rgba(217,119,6,0.12); color: var(--warning);">🔐</span>
+              <span class="font-semibold text-sm">OAuth Navegador / M2M</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Login SSO vía navegador (Keyring del SO), o Client Credentials <code class="text-[var(--code-foreground)] font-mono">dt0s02.*</code> / Token en CI-CD.
+            </p>
+          </div>
+        </div>
+
+        <!-- Columna 3: Puerta de Control (Gateway vs Directo) -->
+        <div class="lg:col-span-3 space-y-2.5 flex flex-col justify-center">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] px-1">
+            3. Puerta de Control en Dynatrace
+          </div>
+
+          <div id="gate-mcp" class="node-box flow-card rounded-xl border-2 bg-[var(--content)] p-4 space-y-2" style="border-color: rgba(5,150,105,0.45);">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-[var(--success)]">🛡️ MCP Gateway</span>
+              <span class="text-xs font-mono text-[var(--muted-foreground)]">SaaS</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              Valida la <strong>Doble Llave</strong>: Política IAM del grupo (ej. <em>IBK MCP Server UAT</em>) <strong>+</strong> scopes <code class="font-mono">mcp-gateway:*</code>.
+            </p>
+            <div class="pt-1 border-t border-[var(--border)] text-xs font-medium text-[var(--foreground)]">
+              → Enruta al Remote MCP Server Oficial
+            </div>
+          </div>
+
+          <div id="gate-direct" class="node-box flow-card rounded-xl border-2 bg-[var(--content)] p-4 space-y-2" style="border-color: rgba(217,119,6,0.45);">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-[var(--warning)]">⚡ APIs REST Directas</span>
+              <span class="text-xs font-mono text-[var(--muted-foreground)]">Sin Gateway</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              <strong>No</strong> pasa por el MCP Gateway. Evalúa los permisos estándar del usuario en la plataforma (ej. <code class="font-mono">app-engine:apps:run</code> y lectura Grail).
+            </p>
+          </div>
+        </div>
+
+        <!-- Columna 4: Plataforma de Datos y Auditoría -->
+        <div class="lg:col-span-2 space-y-2.5 flex flex-col justify-center">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] px-1">
+            4. Datos y Auditoría
+          </div>
+
+          <div id="dest-grail" class="node-box flow-card rounded-xl border border-[var(--border)] bg-[var(--content)] p-3.5 space-y-1.5">
+            <div class="font-bold text-sm">📊 Grail &amp; Davis AI</div>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Logs, métricas, trazas, problemas y análisis predictivo.
+            </p>
+          </div>
+
+          <div id="dest-audit" class="node-box flow-card rounded-xl border border-[var(--border)] bg-[var(--content)] p-3.5 space-y-1.5">
+            <div class="font-bold text-sm">🧾 Auditoría</div>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Todo queda registrado en <code class="font-mono">dt.system.events</code> (quién, cuándo y costo).
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Panel de Detalle Ejecutivo Dinámico -->
+      <div id="detail-panel" class="rounded-xl border bg-[var(--content)] p-4 sm:p-5 space-y-4" style="border-color: rgba(37,99,235,0.4);">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 id="detail-title" class="text-base font-bold">Plugins Oficiales y Clientes MCP</h3>
+              <span id="detail-badge" class="text-xs px-2.5 py-0.5 rounded-full font-medium">Vía Recomendada</span>
+            </div>
+            <p id="detail-subtitle" class="text-xs text-[var(--muted-foreground)]"></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div class="space-y-1.5">
+            <div class="font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Requisitos Mínimos</div>
+            <ul id="detail-reqs" class="space-y-1 list-disc pl-4 text-[var(--foreground)] leading-relaxed"></ul>
+          </div>
+          <div class="space-y-1.5">
+            <div class="font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Flujo de Autenticación</div>
+            <p id="detail-auth" class="text-[var(--foreground)] leading-relaxed"></p>
+          </div>
+          <div class="space-y-1.5">
+            <div class="font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Gobierno y Auditoría</div>
+            <p id="detail-gov" class="text-[var(--foreground)] leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Comparativa Rápida: Remote vs Local -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="rounded-xl border bg-[var(--card)] p-4 sm:p-5 space-y-2.5 shadow-sm" style="border-color: rgba(5,150,105,0.4);">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-[var(--success)]">✅ Remote MCP Server (Oficial Actual)</h3>
+          <span class="text-xs px-2 py-0.5 rounded font-medium" style="background: rgba(5,150,105,0.12); color: var(--success);">Con Soporte Dynatrace</span>
+        </div>
+        <ul class="text-xs text-[var(--muted-foreground)] space-y-1.5 list-disc pl-4">
+          <li><strong>Cero infraestructura local:</strong> vive en la nube de Dynatrace SaaS detrás del <strong>MCP Gateway</strong>.</li>
+          <li><strong>Gobierno centralizado:</strong> si un usuario no está en el grupo con política MCP (ej. <em>IBK MCP Server UAT</em>), el Gateway bloquea el acceso (403).</li>
+          <li><strong>Autenticación única:</strong> Platform Token personal (<code class="font-mono">dt0s16.*</code>) con permisos acotados.</li>
+          <li><strong>Actualización automática:</strong> Dynatrace mantiene y actualiza las herramientas sin intervención del equipo.</li>
+        </ul>
+      </div>
+
+      <div class="rounded-xl border bg-[var(--card)] p-4 sm:p-5 space-y-2.5 shadow-sm" style="border-color: rgba(220,38,38,0.4);">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-[var(--error)]">⚠️ Local MCP Server (GitHub Deprecado)</h3>
+          <span class="text-xs px-2 py-0.5 rounded font-medium" style="background: rgba(220,38,38,0.12); color: var(--error);">Sin Soporte (v2.1.2)</span>
+        </div>
+        <ul class="text-xs text-[var(--muted-foreground)] space-y-1.5 list-disc pl-4">
+          <li><strong>Corre en la PC del usuario:</strong> requiere Node.js v24+ y ejecutar <code class="font-mono">npx @dynatrace-oss/dynatrace-mcp-server</code>.</li>
+          <li><strong>No pasa por el MCP Gateway:</strong> la política <code class="font-mono">mcp-gateway:*</code> no aplica sobre este servidor.</li>
+          <li><strong>Login por navegador:</strong> con solo poner la URL del tenant, cualquier usuario con acceso normal a la web (<code class="font-mono">app-engine:apps:run</code>) puede conectarse.</li>
+          <li><strong>Cómo auditarlo:</strong> detectable en <code class="font-mono">dt.system.events</code> buscando <code class="font-mono">dt0s12.local-dt-mcp-server</code> o <code class="font-mono">dynatrace-mcp</code>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Matriz Ejecutiva Completa -->
+    <section class="rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-4 sm:p-5 space-y-3 shadow-sm">
+      <h2 class="text-base font-bold">Matriz Resumen para Toma de Decisiones</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th class="py-2.5 pr-4 font-semibold">Objeto / Canal</th>
+              <th class="py-2.5 px-3 font-semibold">Soporte Oficial</th>
+              <th class="py-2.5 px-3 font-semibold">¿Pasa por MCP Gateway?</th>
+              <th class="py-2.5 px-3 font-semibold">Autenticación Mínima</th>
+              <th class="py-2.5 pl-3 font-semibold">Control de Gobierno</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border)]">
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold">Plugins Oficiales (Claude Desktop, Cursor, VS Code, Antigravity, Devin, Rovo)</td>
+              <td class="py-2.5 px-3 text-[var(--success)] font-medium">Sí (Oficial)</td>
+              <td class="py-2.5 px-3 font-medium">Sí</td>
+              <td class="py-2.5 px-3">URL <code class="font-mono">.apps.</code> + Platform Token (<code class="font-mono">dt0s16.*</code>)</td>
+              <td class="py-2.5 pl-3">Alto — Política IAM MCP + Scopes del Token</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold">Remote MCP Server Oficial</td>
+              <td class="py-2.5 px-3 text-[var(--success)] font-medium">Sí (Oficial)</td>
+              <td class="py-2.5 px-3 font-medium">Sí</td>
+              <td class="py-2.5 px-3">App Hub + Platform Token (<code class="font-mono">mcp-gateway:*</code>)</td>
+              <td class="py-2.5 pl-3">Alto — Bloqueo centralizado en el Gateway</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold">Dynatrace Assist (GenAI en UI)</td>
+              <td class="py-2.5 px-3 text-[var(--primary)] font-medium">Sí (Nativo)</td>
+              <td class="py-2.5 px-3 font-medium">Interno</td>
+              <td class="py-2.5 px-3">Sesión Web SSO + permiso <code class="font-mono">davis-copilot:*</code></td>
+              <td class="py-2.5 pl-3">Alto — Controlado por políticas IAM del usuario</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold">Herramienta CLI dtctl</td>
+              <td class="py-2.5 px-3 text-[var(--success)] font-medium">Sí (Oficial CLI)</td>
+              <td class="py-2.5 px-3 text-[var(--muted-foreground)]">No (APIs REST)</td>
+              <td class="py-2.5 px-3"><code class="font-mono">dtctl auth login</code> (SSO) o Token/OAuth en CI-CD</td>
+              <td class="py-2.5 pl-3">Medio/Alto — Permisos IAM por recurso consultado</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold">Local MCP Server (dynatrace-oss/dynatrace-mcp)</td>
+              <td class="py-2.5 px-3 text-[var(--error)] font-medium">Deprecado</td>
+              <td class="py-2.5 px-3 text-[var(--error)] font-medium">No (Bypass)</td>
+              <td class="py-2.5 px-3">Node.js v24+ y login SSO (<code class="font-mono">app-engine:apps:run</code>)</td>
+              <td class="py-2.5 pl-3">Bajo para bloqueo MCP — Auditar en Grail</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const DATA = {
+      plugins: {
+        title: "Plugins Oficiales y Clientes MCP (Claude Desktop, Cursor, VS Code, Antigravity, Devin, Rovo...)",
+        badge: "Vía Recomendada",
+        badgeStyle: "background: rgba(5,150,105,0.12); color: var(--success);",
+        subtitle: "Conectan los IDEs y asistentes de IA corporativos directamente al Remote MCP Server oficial sin ejecutar servidores locales.",
+        authNode: "auth-pt",
+        gateNode: "gate-mcp",
+        reqs: [
+          "Instalar el plugin/conector oficial en el IDE (Claude Desktop, Claude Code, Cursor, VS Code, Antigravity, Devin o Rovo).",
+          "Tener instalada la app Dynatrace MCP Server en el Hub del tenant.",
+          "Ingresar únicamente 2 datos: DT_ENVIRONMENT (https://tenant.apps.dynatrace.com) y DT_PLATFORM_TOKEN (dt0s16.*)."
+        ],
+        auth: "Autenticación por HTTP Bearer usando un Platform Token personal (dt0s16.*). El usuario debe tener permiso platform-token:tokens:write (o solicitar el token a un administrador) y marcar los scopes mcp-gateway:servers:read, mcp-gateway:servers:invoke y los de lectura de Grail.",
+        gov: "Control total mediante Doble Llave: si el usuario no pertenece a un grupo con la política IAM de MCP, el MCP Gateway rechaza la conexión (403) aunque cree un token. Queda auditado con caller.type = 'mcp' y el ID del Platform Token."
+      },
+      remote: {
+        title: "Remote MCP Server Oficial de Dynatrace (Alojado en SaaS)",
+        badge: "Oficial con Soporte",
+        badgeStyle: "background: rgba(5,150,105,0.12); color: var(--success);",
+        subtitle: "Es el servidor MCP empresarial gestionado por Dynatrace detrás del MCP Gateway (/platform-reserved/mcp-gateway/v0.1/servers/dynatrace-mcp/mcp).",
+        authNode: "auth-pt",
+        gateNode: "gate-mcp",
+        reqs: [
+          "Entorno Dynatrace SaaS (Gen3) con la app Dynatrace MCP Server instalada desde el Hub.",
+          "Política IAM asignada al grupo del usuario autorizando mcp-gateway:servers:read e invoke.",
+          "Scopes adicionales según herramientas: storage:buckets:read + tablas Grail, davis-copilot:* y davis:analyzers:*."
+        ],
+        auth: "Exige Platform Token (dt0s16.*) en la cabecera Authorization: Bearer. Cada herramienta ejecutada hereda exactamente los límites y permisos de datos del usuario dueño del token.",
+        gov: "Es la arquitectura recomendada por Dynatrace: cero mantenimiento local, actualizaciones automáticas y gobierno centralizado desde IAM y auditoría en dt.system.events (AI Units y AI Function Standard Call)."
+      },
+      assist: {
+        title: "Dynatrace Assist (Capacidades GenAI y MCP integradas en la UI)",
+        badge: "Nativo Web",
+        badgeStyle: "background: rgba(37,99,235,0.12); color: var(--primary);",
+        subtitle: "Asistente de IA generativa integrado dentro del portal web de Dynatrace que razona con LLM e invoca herramientas MCP internas.",
+        authNode: "auth-sso",
+        gateNode: "gate-mcp",
+        reqs: [
+          "Acceso normal por navegador al tenant (https://tenant.apps.dynatrace.com).",
+          "Permisos IAM en la cuenta del usuario: app-engine:apps:run y davis-copilot:conversations:execute (más nl2dql / dql2nl / ai:operator:execute).",
+          "Permisos mcp-gateway:* y storage:*:read para ejecutar herramientas sobre los datos del tenant."
+        ],
+        auth: "Usa la sesión web SSO corporativa (OIDC / SAML) del usuario. No requiere generar, almacenar ni rotar Platform Tokens ni OAuth Clients.",
+        gov: "Máxima seguridad al no salir credenciales del navegador. Se diferencia claramente en auditoría del uso externo porque registra caller.type = 'internal' (sin Platform Token dt0s16.*)."
+      },
+      dtctl: {
+        title: "Herramienta CLI dtctl (Dynatrace/dtctl)",
+        badge: "CLI Oficial / CI-CD",
+        badgeStyle: "background: rgba(217,119,6,0.12); color: var(--warning);",
+        subtitle: "CLI estilo kubectl pensada para ingenieros, pipelines automatizados y agentes de código (complemento oficial de dynatrace-for-ai).",
+        authNode: "auth-oauth",
+        gateNode: "gate-direct",
+        reqs: [
+          "Instalar el binario dtctl en la máquina local o runner de CI/CD.",
+          "URL de plataforma (.apps.dynatrace.com).",
+          "Permisos IAM acordes a los recursos que se operen (ej. storage:buckets:read para DQL, automation:workflows:* para Workflows)."
+        ],
+        auth: "Soporta 3 modos: (1) En PC: 'dtctl auth login' abre SSO en navegador y guarda el token con auto-refresh en el Keyring del SO; (2) En CI/CD: Platform Token (dt0s16.*); (3) En CI/CD: OAuth Client M2M (dt0s02.*).",
+        gov: "No pasa por el MCP Gateway; llama directo a las APIs REST de plataforma. En auditoría aparece como cliente externo (agent = 'dtctl' en client.client_context) y no se contabiliza como costo directo de IA."
+      },
+      local: {
+        title: "Local MCP Server Deprecado (dynatrace-oss/dynatrace-mcp)",
+        badge: "Deprecado — Vigilar",
+        badgeStyle: "background: rgba(220,38,38,0.12); color: var(--error);",
+        subtitle: "Servidor open-source local (última versión v2.1.2) que corre vía npx en la máquina del usuario. Dynatrace recomienda migrar al Remote MCP Server.",
+        authNode: "auth-oauth",
+        gateNode: "gate-direct",
+        reqs: [
+          "Node.js v24 o superior instalado en el equipo local.",
+          "Solo configurar DT_ENVIRONMENT (.apps.dynatrace.com) para el modo por defecto.",
+          "Permiso IAM mínimo para arrancar: app-engine:apps:run (permiso estándar que ya tiene casi cualquier usuario web)."
+        ],
+        auth: "Por defecto usa OAuth 2.0 por navegador con el cliente público 'dt0s12.local-dt-mcp-server' (también admite Platform Token o OAuth Client dt0s02.*). Al abrir el navegador, hereda los permisos web normales del usuario.",
+        gov: "Atención de Gobierno: NO pasa por el MCP Gateway, así que las políticas mcp-gateway:* no lo bloquean. Se puede detectar en auditoría filtrando authentication.client.id == 'dt0s12.local-dt-mcp-server' o 'dynatrace-mcp' en dt.system.events."
+      }
+    };
+
+    const itemBtns = document.querySelectorAll('.item-btn');
+    const nodeBoxes = document.querySelectorAll('.node-box');
+
+    function selectItem(key) {
+      const d = DATA[key];
+      if (!d) return;
+
+      itemBtns.forEach(btn => {
+        const active = btn.dataset.item === key;
+        btn.classList.toggle('flow-active', active);
+        btn.classList.toggle('flow-dimmed', !active);
+      });
+
+      const activeNodes = new Set([d.authNode, d.gateNode, 'dest-grail', 'dest-audit']);
+      nodeBoxes.forEach(box => {
+        const active = activeNodes.has(box.id);
+        box.classList.toggle('flow-active', active);
+        box.classList.toggle('flow-dimmed', !active);
+      });
+
+      document.getElementById('detail-title').textContent = d.title;
+      const badge = document.getElementById('detail-badge');
+      badge.textContent = d.badge;
+      badge.setAttribute('style', d.badgeStyle);
+      document.getElementById('detail-subtitle').textContent = d.subtitle;
+      document.getElementById('detail-reqs').innerHTML = d.reqs.map(r => `<li>${r}</li>`).join('');
+      document.getElementById('detail-auth').textContent = d.auth;
+      document.getElementById('detail-gov').textContent = d.gov;
+    }
+
+    function resetAll() {
+      itemBtns.forEach(btn => btn.classList.remove('flow-active', 'flow-dimmed'));
+      nodeBoxes.forEach(box => box.classList.remove('flow-active', 'flow-dimmed'));
+    }
+
+    const themeBtn = document.getElementById('btn-theme');
+    themeBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      themeBtn.textContent = isDark ? '☀️ Modo Claro' : '🌙 Modo Oscuro';
+    });
+
+    itemBtns.forEach(btn => btn.addEventListener('click', () => selectItem(btn.dataset.item)));
+    document.getElementById('btn-reset').addEventListener('click', resetAll);
+
+    selectItem('plugins');
+  </script>
+</body>
+</html>
